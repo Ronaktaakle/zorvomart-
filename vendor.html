@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zorvomart | Vendor Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f6f9;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- DASHBOARD SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background-color: #111424;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .sidebar h2 {
+            color: #e94560;
+            margin: 0 0 30px 0;
+            font-size: 22px;
+            text-align: center;
+        }
+        .vendor-profile-box {
+            background: #1a1a2e;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            border-left: 4px solid #e94560;
+        }
+        .vendor-profile-box p {
+            margin: 4px 0;
+            font-size: 14px;
+        }
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+        .sidebar-menu a {
+            color: #a0aec0;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: #e94560;
+            color: white;
+        }
+        .logout-btn {
+            background-color: #ff4d4f;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: auto;
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .header-title {
+            margin: 0 0 30px 0; /* FIXED: Removed layout broken 'margin-0' syntax error */
+            color: #111424;
+        }
+
+        /* --- PRODUCT UPLOAD FORM --- */
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            max-width: 600px;
+        }
+        .form-container h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #2d3748;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        .submit-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            width: 100%;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .submit-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Zorvomart Panel</h2>
+        
+        <div class="vendor-profile-box">
+            <p><strong>Store Seller:</strong> <span id="vendor-name-display">Loading...</span></p>
+            <p style="font-size: 12px; color: #a0aec0;">Role: Premium Vendor</p>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="#" class="active">📦 Add Product</a>
+            <a href="index.html">🌐 View Marketplace Homepage</a>
+        </div>
+
+        <button class="logout-btn" onclick="handleVendorLogout()">Sign Out Panel</button>
+    </div>
+
+    <div class="main-content">
+        <h1 class="header-title">Vendor Management Dashboard</h1>
+
+        <div class="form-container">
+            <h3>Add New Product to Global Marketplace</h3>
+            
+            <form id="add-product-form">
+                <div class="form-group">
+                    <label>Product Title / Name</label>
+                    <input type="text" id="prod-title" placeholder="e.g., Premium Leather Jacket" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Product Category Mapping</label>
+                    <select id="prod-category" required>
+                        <option value="">-- Select Market Category --</option>
+                        <option value="groceries">Groceries</option>
+                        <option value="mens-wear">Men's Wear</option>
+                        <option value="womens-wear">Women's Wear</option>
+                        <option value="electronics">Electronics</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Selling Price (₹ INR)</label> <input type="number" step="1" id="prod-price" placeholder="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Product Display Image URL</label>
+                    <input type="url" id="prod-image" placeholder="Paste an unsplash image link or any active web url" required>
+                </div>
+
+                <button type="submit" class="submit-btn">Publish Product to Store</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBlggyytYec1QZKwRJeQFk8Ba9EXAtg0TI",
+            authDomain: "zorvomart.firebaseapp.com",
+            projectId: "zorvomart",
+            storageBucket: "zorvomart.firebasestorage.app",
+            messagingSenderId: "809954490274",
+            appId: "1:809954490274:web:d8d17d1a1cde7426fd64fb",
+            measurementId: "G-EVZ8D7EE21"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentVendorId = null;
+        let currentVendorStoreName = "Vendor";
+
+        // Security checkpoint check: Ensure active authentication and specific role
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentVendorId = user.uid;
+                
+                db.collection("users").doc(user.uid).get().then((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        
+                        // Strict Gatekeeping: Kick out if user isn't assigned as a vendor
+                        if (userData.role !== 'vendor') {
+                            alert("Access Denied! Your user account role is not registered as a Vendor.");
+                            window.location.href = "index.html";
+                            return;
+                        }
+
+                        currentVendorStoreName = userData.name || "Active Seller";
+                        document.getElementById('vendor-name-display').textContent = currentVendorStoreName;
+                    } else {
+                        window.location.href = "login.html";
+                    }
+                }).catch((err) => console.error("Error confirming vendor authorization status:", err));
+            } else {
+                window.location.href = "login.html";
+            }
+        });
+
+        // Intercept Form Submission and stream directly to Global Products Collection
+        document.getElementById('add-product-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentVendorId) return;
+
+            const newProductData = {
+                title: document.getElementById('prod-title').value,
+                category: document.getElementById('prod-category').value,
+                price: parseFloat(document.getElementById('prod-price').value),
+                imageUrl: document.getElementById('prod-image').value,
+                vendorId: currentVendorId,
+                vendorName: currentVendorStoreName,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            db.collection("products").add(newProductData)
+            .then(() => {
+                alert("Success! Your product has been globally published across Zorvomart.");
+                document.getElementById('add-product-form').reset();
+            })
+            .catch((err) => alert("Database transmission failure: " + err.message));
+        });
+
+        function handleVendorLogout() {
+            auth.signOut().then(() => {
+                window.location.href = "login.html";
+            });
+        }
+    </script>
+</body>
+</html>
